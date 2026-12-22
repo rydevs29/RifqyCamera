@@ -1,0 +1,1257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:keepScreenOn="true">
+
+    <!-- 1. WADAH KAMERA UTAMA (fitCenter agar TIDAK NGEZOOM berlebihan dan siap berputar 360 derajat saat Horizontal Lock) -->
+    <FrameLayout
+        android:id="@+id/cameraFrameContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/viewFinder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            app:implementationMode="compatible"
+            app:scaleType="fitCenter" />
+
+        <!-- Overlay Filter Warna & Preview LUT Real-Time -->
+        <View
+            android:id="@+id/colorFilterOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:clickable="false"
+            android:focusable="false" />
+    </FrameLayout>
+
+    <!-- 1A. BINGKAI PEMANDU REKAM VIDEO LANDSCAPE SAAT HP DIPEGANG PORTRAIT FIXED -->
+    <LinearLayout
+        android:id="@+id/landscapeGuideOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- Masking Hitam Semi-Transparan Atas -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#AA000000" />
+
+        <!-- Bingkai Aktif 16:9 Landscape Horizontal di Tengah Layar -->
+        <FrameLayout
+            android:id="@+id/landscapeGuideBox"
+            android:layout_width="match_parent"
+            android:layout_height="236dp">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:layout_gravity="top"
+                android:background="#FFD600" />
+
+            <TextView
+                android:id="@+id/tvLandscapeGuideLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="12dp"
+                android:background="#99000000"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="LANDSCAPE 16:9 FIXED"
+                android:textColor="#FFD600"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:layout_gravity="bottom"
+                android:background="#FFD600" />
+        </FrameLayout>
+
+        <!-- Masking Hitam Semi-Transparan Bawah -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#AA000000" />
+    </LinearLayout>
+
+    <!-- 1A-1. OVERLAY OPEN GATE MULTI-ASPECT GUIDE (Sensor Penuh 4:3 + Garis Aman 16:9 & 9:16 Serentak) -->
+    <FrameLayout
+        android:id="@+id/openGateGuideOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- Garis Pemandu Horizontal 16:9 di Tengah Sensor Open Gate -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="228dp"
+            android:layout_gravity="center">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_gravity="top"
+                android:background="#AAFFD600" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_gravity="bottom"
+                android:background="#AAFFD600" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="4dp"
+                android:background="#88000000"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="1dp"
+                android:text="OPEN GATE 4:3  |  16:9 &amp; 9:16 SAFE"
+                android:textColor="#00E676"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <!-- Garis Pemandu Vertikal 9:16 di Tengah Sensor Open Gate -->
+        <FrameLayout
+            android:layout_width="216dp"
+            android:layout_height="384dp"
+            android:layout_gravity="center">
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                android:background="#8800E676" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:background="#8800E676" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- 1A-2. OVERLAY AUTO DOCUMENT DETECTOR & SCANNER (Muncul Otomatis Saat Diaktifkan di Pengaturan) -->
+    <FrameLayout
+        android:id="@+id/docDetectOverlay"
+        android:layout_width="276dp"
+        android:layout_height="368dp"
+        android:background="@drawable/bg_doc_frame"
+        android:padding="12dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvDocDetectedLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:background="#CC000000"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:text="DOCUMENT DETECTED"
+            android:textColor="#FFD600"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnScanDocAction"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="SCAN DOCUMENT"
+            android:textColor="#000000"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:backgroundTint="#FFD600"
+            app:cornerRadius="19dp"
+            app:icon="@drawable/ic_doc_scan"
+            app:iconSize="15dp"
+            app:iconTint="#000000" />
+    </FrameLayout>
+
+    <!-- 2. GARIS GRID 3x3 & GARIS HORIZONTAL LOCK LEVELER -->
+    <FrameLayout
+        android:id="@+id/gridOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <!-- Garis Vertikal 1 & 2 -->
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="start"
+            android:layout_marginStart="130dp"
+            android:background="#55FFFFFF" />
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:layout_marginEnd="130dp"
+            android:background="#55FFFFFF" />
+
+        <!-- Garis Horizontal 1 & 2 -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_gravity="top"
+            android:layout_marginTop="260dp"
+            android:background="#55FFFFFF" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="260dp"
+            android:background="#55FFFFFF" />
+    </FrameLayout>
+
+    <!-- Bidikan Tengah (Center Crosshair Target) Otomatis Muncul Saat Super Zoom >= 15x -->
+    <FrameLayout
+        android:id="@+id/zoomCrosshairOverlay"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_shutter_outer"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <View
+            android:layout_width="16dp"
+            android:layout_height="1.5dp"
+            android:layout_gravity="center"
+            android:background="#FFD600" />
+
+        <View
+            android:layout_width="1.5dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:background="#FFD600" />
+    </FrameLayout>
+
+    <!-- Indikator Garis Cakrawala (Horizon Lock Bar) -->
+    <View
+        android:id="@+id/horizonIndicatorLine"
+        android:layout_width="160dp"
+        android:layout_height="2.5dp"
+        android:background="#FFD600"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Angka Besar Hitung Mundur Timer (3s / 5s / 10s) -->
+    <TextView
+        android:id="@+id/tvCountdownTimer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:shadowColor="#000000"
+        android:shadowDx="4"
+        android:shadowDy="4"
+        android:shadowRadius="12"
+        android:text="3"
+        android:textColor="#FFD600"
+        android:textSize="92sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Efek Kedip Putih Saat Jepret Foto / Live Photo / Retina Flash -->
+    <View
+        android:id="@+id/shutterFlashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FFFFFF"
+        android:visibility="gone" />
+
+    <!-- 3. INDIKATOR TAP TO FOCUS & EXPOSURE SLIDER -->
+    <View
+        android:id="@+id/focusRing"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:background="@drawable/bg_shutter_outer"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/exposureContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="200dp"
+        android:layout_marginEnd="12dp"
+        android:background="#66000000"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvExposureValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0.0 EV"
+            android:textColor="#FFD600"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/exposureSeekBar"
+            android:layout_width="150dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="60dp"
+            android:layout_marginBottom="60dp"
+            android:max="20"
+            android:progress="10"
+            android:rotation="270" />
+    </LinearLayout>
+
+    <!-- 4. TOP CONTROL BAR UTAMA (Flash, Live Photo, Stabilizer 3 Mode, Resolusi/FPS, Grid, & Settings) -->
+    <LinearLayout
+        android:id="@+id/topControlBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#88000000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="8dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnFlash"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Flash"
+            android:src="@drawable/ic_flash"
+            app:tint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Live Photo: Hanya tampil di Mode PHOTO -->
+        <ImageButton
+            android:id="@+id/btnLivePhoto"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Live Photo"
+            android:src="@drawable/ic_live_photo"
+            app:tint="#FFFFFF" />
+
+        <!-- Tombol Mode Stabilizer (Tampil di Mode VIDEO & PRO VIDEO) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStabilizer"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="STAB: OFF"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:visibility="gone"
+            app:backgroundTint="#44FFFFFF"
+            app:icon="@drawable/ic_stabilizer"
+            app:iconSize="16dp"
+            app:iconTint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol Resolusi & FPS (Tampil di Mode VIDEO & PRO VIDEO) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnResolution"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="8dp"
+            android:text="FHD 60"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnGrid"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Grid"
+            android:src="@drawable/ic_grid"
+            app:tint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol Settings Pro -->
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Settings"
+            android:src="@drawable/ic_settings"
+            app:tint="#FFFFFF" />
+    </LinearLayout>
+
+    <!-- 4B. SUB-BAR PRO QUICK CONTROLS (Semua Berikon SVG Profesional, Tanpa Emoji!) -->
+    <LinearLayout
+        android:id="@+id/proSubControlBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#66000000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="4dp"
+        app:layout_constraintTop_toBottomOf="@id/topControlBar">
+
+        <!-- Tombol Aspect Ratio (4:3, 16:9, 1:1, FULL) dengan Ikon SVG ic_ratio -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAspectRatio"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="4:3"
+            android:textColor="#FFD600"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:icon="@drawable/ic_ratio"
+            app:iconPadding="3dp"
+            app:iconSize="13dp"
+            app:iconTint="#FFD600" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol Free Frame Orientation di Mode PHOTO, PORTRAIT, NIGHT (Horizontal 16:9, 4:3, Cinema 21:9, 9:16, 1:1) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFreeFrame"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="FRAME"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            app:icon="@drawable/ic_landscape_rec"
+            app:iconPadding="3dp"
+            app:iconSize="14dp"
+            app:iconTint="#FFFFFF" />
+
+        <!-- Tombol On/Off Rekam Video Landscape Saat HP Tegak Portrait Fixed (Tampil di Mode VIDEO & PRO VIDEO) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLandscapeRec"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="L-REC"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:visibility="gone"
+            app:icon="@drawable/ic_landscape_rec"
+            app:iconPadding="3dp"
+            app:iconSize="14dp"
+            app:iconTint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol Custom 3D LUT (.cube & Cinema Presets) dengan Ikon SVG ic_lut -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLut"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="LUT"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            app:icon="@drawable/ic_lut"
+            app:iconPadding="3dp"
+            app:iconSize="13dp"
+            app:iconTint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol Timer (OFF, 3s, 5s, 10s) dengan Ikon SVG ic_timer -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTimer"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="OFF"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            app:icon="@drawable/ic_timer"
+            app:iconPadding="3dp"
+            app:iconSize="13dp"
+            app:iconTint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol Filter Warna (NONE, VIVID, WARM, COOL, MONO) dengan Ikon SVG ic_filter -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnColorFilter"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="NONE"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            app:icon="@drawable/ic_filter"
+            app:iconPadding="3dp"
+            app:iconSize="13dp"
+            app:iconTint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol White Balance (AWB) dengan Ikon SVG ic_wb -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnWhiteBalance"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="AUTO"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            app:icon="@drawable/ic_wb"
+            app:iconPadding="3dp"
+            app:iconSize="13dp"
+            app:iconTint="#FFFFFF" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Indikator Info Sensor & Derajat Kemiringan Real-Time -->
+        <TextView
+            android:id="@+id/tvSensorTelemetry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="4dp"
+            android:text="0.0°"
+            android:textColor="#00E676"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 4C. BAR CEPAT OPEN GATE 4:3 & LOG PROFILE (Muncul Khusus di Mode VIDEO & PRO VIDEO) -->
+    <LinearLayout
+        android:id="@+id/videoCinemaFlagsBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="10dp"
+        android:background="#77000000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/proSubControlBar">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenGate"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="6dp"
+            android:text="OPEN GATE"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:icon="@drawable/ic_ratio"
+            app:iconPadding="3dp"
+            app:iconSize="13dp"
+            app:iconTint="#FFFFFF" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="14dp"
+            android:layout_marginHorizontal="4dp"
+            android:background="#55FFFFFF" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogProfile"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="6dp"
+            android:text="LOG"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:icon="@drawable/ic_lut"
+            app:iconPadding="3dp"
+            app:iconSize="13dp"
+            app:iconTint="#FFFFFF" />
+    </LinearLayout>
+
+    <!-- Live Luminance Histogram Overlay (Aktif di Pengaturan atau Mode PRO) -->
+    <ImageView
+        android:id="@+id/ivHistogramOverlay"
+        android:layout_width="112dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:background="#88000000"
+        android:contentDescription="Live Histogram"
+        android:padding="3dp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/proSubControlBar" />
+
+    <!-- Badge Status Aktif & Timer Rekaman Video -->
+    <TextView
+        android:id="@+id/tvStatusBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:background="#AA000000"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="5dp"
+        android:text="READY"
+        android:textColor="#FFD600"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/proSubControlBar" />
+
+    <!-- Peringatan Lensa Kotor / Buram (Dirty Lens Detector) -->
+    <TextView
+        android:id="@+id/tvDirtyLensWarning"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#CC330000"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
+        android:text="BERSIHKAN LENSA KAMERA"
+        android:textColor="#FFD600"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvStatusBadge" />
+
+    <!-- 5. PANEL BAWAH: PRO CONTROLS, BOKEH SLIDER, MULTI-LENSA + SUPER ZOOM 100X, MODE, & SHUTTER -->
+    <LinearLayout
+        android:id="@+id/bottomControlPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#99000000"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="26dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <!-- 5A. PANEL PORTRAIT BOKEH APERTURE (f/1.4 sampai f/8.0, Muncul Khusus di Mode PORTRAIT) -->
+        <LinearLayout
+            android:id="@+id/portraitBokehPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="Aperture Bokeh"
+                android:src="@drawable/ic_bokeh"
+                app:tint="#FFD600" />
+
+            <TextView
+                android:id="@+id/tvBokehAperture"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="f/2.0"
+                android:textColor="#FFD600"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/bokehSeekBar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="72" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="BOKEH"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- 5B. PANEL MANUAL PRO MODE (ISO, SHUTTER, MF, WB, Toggle PRO PHOTO / PRO VIDEO) -->
+        <LinearLayout
+            android:id="@+id/proManualControlPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:background="#55000000"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:visibility="gone">
+
+            <!-- Baris Slider Parameter Manual Aktif -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvProParamValue"
+                    android:layout_width="74dp"
+                    android:layout_height="wrap_content"
+                    android:text="ISO AUTO"
+                    android:textColor="#FFD600"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/proParamSeekBar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="0" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnProAutoReset"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:text="AUTO"
+                    android:textColor="#00E676"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Baris Tombol Pilihan Parameter Manual: PRO PHOTO/VIDEO, ISO, SHUTTER, MF -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnProTypeToggle"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="PRO VID"
+                    android:textColor="#FFD600"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#44FFD600"
+                    app:icon="@drawable/ic_pro"
+                    app:iconPadding="3dp"
+                    app:iconSize="13dp"
+                    app:iconTint="#FFD600" />
+
+                <Space
+                    android:layout_width="6dp"
+                    android:layout_height="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnProIso"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="ISO"
+                    android:textColor="#FFD600"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#44FFFFFF" />
+
+                <Space
+                    android:layout_width="4dp"
+                    android:layout_height="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnProShutter"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="S"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="4dp"
+                    android:layout_height="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnProFocus"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="MF"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Tombol Multi-Lensa & Super Zoom: Ultrawide (.5), Wide (1x), 2x, 5x, 10x, 30x, 100x, + MACRO -->
+        <LinearLayout
+            android:id="@+id/lensSelectionLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="#55000000"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMacroMode"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="46dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="MAC"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoom05"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text=".5"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoom1"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="1x"
+                android:textColor="#FFD600"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:backgroundTint="#44FFFFFF" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoom2"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="2x"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoom5"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="5x"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoom10"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="42dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="10x"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoom30"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="42dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="30x"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnZoom100"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="46dp"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="100x"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Slider Smooth Cinematic Zoom (Hingga 100x!) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="28dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="-"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/smoothZoomSeekBar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="1000"
+                android:progress="0" />
+
+            <TextView
+                android:id="@+id/tvCurrentZoom"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:text="1.0x"
+                android:textColor="#FFD600"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Bar Pilihan Mode Kamera (NIGHT, PHOTO, VIDEO, PORTRAIT, PRO) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnModeNight"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="NIGHT"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnModePhoto"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="PHOTO"
+                android:textColor="#FFD600"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnModeVideo"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="VIDEO"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnModePortrait"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="PORTRAIT"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnModePro"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="PRO"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Baris Utama: Galeri/Snapshot (Ikon SVG), Pause Video, Shutter Utama, & Flip Camera -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:paddingHorizontal="24dp">
+
+            <!-- Tombol Galeri Cepat / Video Snapshot dengan Ikon SVG ic_gallery -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGallerySnapshot"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="64dp"
+                android:layout_height="52dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="6dp"
+                android:text="GAL"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                app:backgroundTint="#33FFFFFF"
+                app:cornerRadius="26dp"
+                app:icon="@drawable/ic_gallery"
+                app:iconGravity="textStart"
+                app:iconPadding="3dp"
+                app:iconSize="15dp"
+                app:iconTint="#FFFFFF"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:strokeColor="#FFFFFF"
+                app:strokeWidth="1.5dp" />
+
+            <!-- Tombol Pause/Resume (Muncul saat Rekam Video di sebelah kiri Shutter) -->
+            <ImageButton
+                android:id="@+id/btnPauseResume"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_shutter_outer"
+                android:contentDescription="Pause Video"
+                android:padding="10dp"
+                android:src="@drawable/ic_pause"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnShutterContainer"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="#FFFFFF" />
+
+            <!-- Tombol Shutter Utama -->
+            <FrameLayout
+                android:id="@+id/btnShutterContainer"
+                android:layout_width="78dp"
+                android:layout_height="78dp"
+                android:background="@drawable/bg_shutter_outer"
+                android:clickable="true"
+                android:focusable="true"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <View
+                    android:id="@+id/shutterInnerCircle"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_shutter_outer" />
+            </FrameLayout>
+
+            <!-- Tombol Ganti Kamera Depan / Belakang -->
+            <ImageButton
+                android:id="@+id/btnFlipCamera"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_shutter_outer"
+                android:contentDescription="Flip Camera"
+                android:padding="12dp"
+                android:src="@drawable/ic_flip_camera"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="#FFFFFF" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

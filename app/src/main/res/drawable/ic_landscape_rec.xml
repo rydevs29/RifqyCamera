@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Kerangka Luar HP Tegak (Portrait) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,1H8C6.9,1 6,1.9 6,3v18c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V3C18,1.9 17.1,1 16,1zM16,21H8V3h8V21z"/>
+    <!-- Bingkai Video Landscape Horizontal Fixed di Tengah -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,8H3C1.9,8 1,8.9 1,10v4c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2v-4C23,8.9 22.1,8 21,8zM21,14H3v-4h18V14z"/>
+</vector>

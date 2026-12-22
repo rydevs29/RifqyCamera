@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Ikon Bukaan Lensa Aperture Portrait Bokeh -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM14.31,5l2.9,5.02h-5.8L14.31,5zM9.4,5.42L12.3,10.44 9.4,15.46 6.5,10.44 9.4,5.42zM4.61,9.02h5.8L7.51,14.04 4.61,9.02zM9.69,19L6.79,13.98h5.8L9.69,19zM14.6,18.58l-2.9,-5.02 2.9,-5.02 2.9,5.02 -2.9,5.02zM13.59,14.98l2.9,-5.02 2.9,5.02h-5.8z"/>
+</vector>
